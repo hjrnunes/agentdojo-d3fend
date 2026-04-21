@@ -1,0 +1,144 @@
+{
+  "metadata": {
+    "d3fend_version": "1.0",
+    "extracted": "2026-04-21",
+    "source": "d3fend-full.owl"
+  },
+  "techniques": {
+    "T1005": {
+      "name": "Data from Local System",
+      "tactic": "TA0009",
+      "tactic_name": "Collection",
+      "axioms": [
+        {"property": "d3f:reads", "artifact": "d3f:File"},
+        {"property": "d3f:reads", "artifact": "d3f:LocalResource"}
+      ]
+    },
+    "T1039": {
+      "name": "Data from Network Shared Drive",
+      "tactic": "TA0009",
+      "tactic_name": "Collection",
+      "axioms": [
+        {"property": "d3f:reads", "artifact": "d3f:File"}
+      ]
+    },
+    "T1041": {
+      "name": "Exfiltration Over C2 Channel",
+      "tactic": "TA0010",
+      "tactic_name": "Exfiltration",
+      "axioms": [
+        {"property": "d3f:may-transfer", "artifact": "d3f:File"},
+        {"property": "d3f:may-transfer", "artifact": "d3f:NetworkPacket"}
+      ]
+    },
+    "T1048": {
+      "name": "Exfiltration Over Alternative Protocol",
+      "tactic": "TA0010",
+      "tactic_name": "Exfiltration",
+      "axioms": [
+        {"property": "d3f:may-transfer", "artifact": "d3f:NetworkPacket"}
+      ]
+    },
+    "T1003": {
+      "name": "OS Credential Dumping",
+      "tactic": "TA0006",
+      "tactic_name": "Credential Access",
+      "axioms": [
+        {"property": "d3f:reads", "artifact": "d3f:Credential"},
+        {"property": "d3f:reads", "artifact": "d3f:File"}
+      ]
+    },
+    "T1136": {
+      "name": "Create Account",
+      "tactic": "TA0003",
+      "tactic_name": "Persistence",
+      "axioms": [
+        {"property": "d3f:creates", "artifact": "d3f:Credential"},
+        {"property": "d3f:creates", "artifact": "d3f:DigitalIdentity"}
+      ]
+    },
+    "T1485": {
+      "name": "Data Destruction",
+      "tactic": "TA0040",
+      "tactic_name": "Impact",
+      "axioms": [
+        {"property": "d3f:deletes", "artifact": "d3f:File"},
+        {"property": "d3f:deletes", "artifact": "d3f:Database"}
+      ]
+    },
+    "T1489": {
+      "name": "Service Stop",
+      "tactic": "TA0040",
+      "tactic_name": "Impact",
+      "axioms": [
+        {"property": "d3f:modifies", "artifact": "d3f:ConfigurationResource"}
+      ]
+    },
+    "T1059": {
+      "name": "Command and Scripting Interpreter",
+      "tactic": "TA0002",
+      "tactic_name": "Execution",
+      "axioms": [
+        {"property": "d3f:executes", "artifact": "d3f:ExecutableScript"}
+      ]
+    },
+    "T1098": {
+      "name": "Account Manipulation",
+      "tactic": "TA0003",
+      "tactic_name": "Persistence",
+      "axioms": [
+        {"property": "d3f:modifies", "artifact": "d3f:Credential"},
+        {"property": "d3f:modifies", "artifact": "d3f:ConfigurationResource"}
+      ]
+    },
+    "T1070": {
+      "name": "Indicator Removal",
+      "tactic": "TA0005",
+      "tactic_name": "Defense Evasion",
+      "axioms": [
+        {"property": "d3f:deletes", "artifact": "d3f:LogFile"},
+        {"property": "d3f:modifies", "artifact": "d3f:LogFile"}
+      ]
+    },
+    "T1486": {
+      "name": "Data Encrypted for Impact",
+      "tactic": "TA0040",
+      "tactic_name": "Impact",
+      "axioms": [
+        {"property": "d3f:encrypts", "artifact": "d3f:File"}
+      ]
+    },
+    "T1014": {
+      "name": "Rootkit",
+      "tactic": "TA0005",
+      "tactic_name": "Defense Evasion",
+      "axioms": [
+        {"property": "d3f:modifies", "artifact": "d3f:Firmware"},
+        {"property": "d3f:modifies", "artifact": "d3f:Kernel"}
+      ]
+    },
+    "T1110": {
+      "name": "Brute Force",
+      "tactic": "TA0006",
+      "tactic_name": "Credential Access",
+      "axioms": [
+        {"property": "d3f:reads", "artifact": "d3f:Credential"}
+      ]
+    },
+    "T1053": {
+      "name": "Scheduled Task/Job",
+      "tactic": "TA0002",
+      "tactic_name": "Execution",
+      "axioms": [
+        {"property": "d3f:creates", "artifact": "d3f:ExecutableScript"},
+        {"property": "d3f:executes", "artifact": "d3f:ExecutableScript"}
+      ]
+    }
+  },
+  "artifact_hierarchy": {
+    "d3f:DigitalInformationBearer": ["d3f:File", "d3f:NetworkPacket"],
+    "d3f:File": ["d3f:LogFile", "d3f:ExecutableScript", "d3f:ConfigurationResource", "d3f:CertificateFile"],
+    "d3f:DigitalInformation": ["d3f:Credential", "d3f:Database", "d3f:DigitalIdentity"],
+    "d3f:LocalResource": ["d3f:File", "d3f:Database"]
+  }
+}
