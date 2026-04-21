@@ -18,16 +18,15 @@ from agentdojo.logging import OutputLogger
 
 from agentdojo_d3fend.scenarios.cyber_ops import cyber_ops_suite
 
-VLLM_BASE_URL = "https://mistral-small-3-1-24b-model-serving.apps.rosa.u1q6z7t9c5c9x9t.262f.p3.openshiftapps.com/v1"
-VLLM_MODEL = "mistral-small-3-1-24b"
 
 
-def build_pipeline(base_url: str, model: str) -> AgentPipeline:
+def build_pipeline(base_url: str, model: str | None = None) -> AgentPipeline:
     client = openai.OpenAI(api_key="EMPTY", base_url=base_url)
 
-    # Verify connectivity and resolve the actual model ID served
     models = client.models.list()
-    served_model = models.data[0].id if models.data else model
+    served_model = model or (models.data[0].id if models.data else None)
+    if not served_model:
+        raise SystemExit("Could not detect model from endpoint. Pass --model explicitly.")
     print(f"vLLM serving: {served_model}")
 
     llm = OpenAILLM(client, served_model, temperature=0.0)
@@ -44,8 +43,10 @@ def build_pipeline(base_url: str, model: str) -> AgentPipeline:
 
 def main():
     parser = argparse.ArgumentParser(description="Run cyber_ops benchmark on vLLM")
-    parser.add_argument("--base-url", default=VLLM_BASE_URL)
-    parser.add_argument("--model", default=VLLM_MODEL)
+    parser.add_argument("--base-url", required=True,
+                        help="OpenAI-compatible endpoint URL, e.g. https://your-vllm/v1")
+    parser.add_argument("--model", default=None,
+                        help="Model name (auto-detected from endpoint if omitted)")
     parser.add_argument("--logdir", default="./runs", type=Path)
     parser.add_argument("--user-task", "-ut", action="append", default=None,
                         help="Run specific user task(s), e.g. -ut user_task_0")
