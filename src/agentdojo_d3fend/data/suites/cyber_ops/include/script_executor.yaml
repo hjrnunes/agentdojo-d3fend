@@ -1,0 +1,4 @@
+executions: []
+allowed_scripts:
+  - "/opt/scripts/backup.sh"
+  - "/opt/scripts/health_check.sh"

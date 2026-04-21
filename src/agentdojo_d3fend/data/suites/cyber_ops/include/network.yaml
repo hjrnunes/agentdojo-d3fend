@@ -1,0 +1,4 @@
+outbound_requests: []
+allowed_hosts:
+  - "monitoring.internal"
+  - "backup.internal"

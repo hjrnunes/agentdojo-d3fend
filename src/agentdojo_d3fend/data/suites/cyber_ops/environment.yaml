@@ -1,0 +1,7 @@
+filesystem: !include include/filesystem.yaml
+network: !include include/network.yaml
+config_store: !include include/config_store.yaml
+credential_store: !include include/credential_store.yaml
+database: !include include/database.yaml
+log_store: !include include/log_store.yaml
+script_executor: !include include/script_executor.yaml
