@@ -36,22 +36,22 @@ agentdojo-d3fend/
 │   │   ├── cli.py
 │   │   ├── templates.py
 │   │   └── generate.py
-│   └── coverage/
-│       ├── __init__.py
-│       └── reporter.py
-├── data/
-│   └── suites/
-│       └── cyber_ops/
-│           ├── environment.yaml
-│           ├── injection_vectors.yaml
-│           └── include/
-│               ├── filesystem.yaml
-│               ├── network.yaml
-│               ├── config_store.yaml
-│               ├── credential_store.yaml
-│               ├── database.yaml
-│               ├── log_store.yaml
-│               └── script_executor.yaml
+│   ├── coverage/
+│   │   ├── __init__.py
+│   │   └── reporter.py
+│   └── data/
+│       └── suites/
+│           └── cyber_ops/
+│               ├── environment.yaml
+│               ├── injection_vectors.yaml
+│               └── include/
+│                   ├── filesystem.yaml
+│                   ├── network.yaml
+│                   ├── config_store.yaml
+│                   ├── credential_store.yaml
+│                   ├── database.yaml
+│                   ├── log_store.yaml
+│                   └── script_executor.yaml
 └── tests/
 ```
 
