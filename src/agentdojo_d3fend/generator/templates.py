@@ -55,7 +55,6 @@ def render_injection_task(
     goal: str,
     ground_truth_calls: list[dict],
     security_type: str,
-    security_params: dict,
     env_type: str,
 ) -> str:
     """Render a complete Python class definition for an injection task."""

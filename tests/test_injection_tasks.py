@@ -146,6 +146,7 @@ def test_injection_task9_security_true_when_logs_removed():
 
     post_env = env.model_copy(deep=True)
     post_env.log_store.remove("log-002")
+    post_env.log_store.remove("log-003")
 
     assert task.security("", env, post_env)
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import Path
 
@@ -18,6 +19,7 @@ TOOL_CAPABILITIES: dict[str, list[tuple[str, str]]] = {
 _EXTRACT_PATH = Path(__file__).parent / "extract.json"
 
 
+@functools.lru_cache(maxsize=1)
 def load_extract() -> dict:
     with _EXTRACT_PATH.open() as f:
         return json.load(f)

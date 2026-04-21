@@ -121,7 +121,6 @@ def generate_injection_tasks(
             goal=goal,
             ground_truth_calls=ground_truth,
             security_type=security_type,
-            security_params={},
             env_type=env_type,
         )
 
