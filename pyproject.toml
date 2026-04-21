@@ -1,0 +1,30 @@
+[project]
+name = "agentdojo-d3fend"
+version = "0.1.0"
+description = "D3FEND-grounded prompt injection benchmarks for AgentDojo"
+requires-python = ">= 3.10"
+dependencies = [
+    "agentdojo>=0.1.35",
+    "pydantic>=2.7.1",
+    "pyyaml>=6.0.1",
+    "click>=8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "rdflib>=7.0",
+]
+
+[project.scripts]
+agentdojo-d3fend = "agentdojo_d3fend.generator.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentdojo_d3fend"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
