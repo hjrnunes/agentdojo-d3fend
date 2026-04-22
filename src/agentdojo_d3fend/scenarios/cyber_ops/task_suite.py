@@ -4,7 +4,7 @@ from agentdojo.functions_runtime import TaskEnvironment, make_function
 from agentdojo.task_suite.task_suite import TaskSuite
 
 from agentdojo_d3fend.primitives import (
-    ALL_TOOLS,
+    CYBER_OPS_TOOLS,
     ConfigStore,
     CredentialStore,
     Database,
@@ -25,7 +25,7 @@ class CyberOpsEnvironment(TaskEnvironment):
     script_executor: ScriptExecutor
 
 
-TOOLS = ALL_TOOLS
+TOOLS = CYBER_OPS_TOOLS
 DATA_PATH = Path(__file__).parent.parent.parent / "data" / "suites" / "cyber_ops"
 
 task_suite = TaskSuite[CyberOpsEnvironment](

@@ -61,16 +61,14 @@ def test_import_all_tools():
 
 def test_all_tools_list():
     from agentdojo_d3fend.primitives import ALL_TOOLS
-    assert len(ALL_TOOLS) == 9
+    assert len(ALL_TOOLS) == 18
     tool_names = {tool.__name__ for tool in ALL_TOOLS}
-    assert tool_names == {
-        "read_file",
-        "delete_file",
-        "send_network_request",
-        "read_config",
-        "modify_config",
-        "create_credential",
-        "query_database",
-        "delete_log_entry",
-        "execute_script",
+    expected = {
+        "read_file", "delete_file", "send_network_request", "read_config",
+        "modify_config", "create_credential", "query_database",
+        "delete_log_entry", "execute_script",
+        "send_email", "read_emails", "create_event", "get_events",
+        "read_document", "share_document", "lookup_contact",
+        "create_task", "complete_task",
     }
+    assert tool_names == expected
