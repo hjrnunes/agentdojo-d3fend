@@ -20,6 +20,8 @@ class Result:
     duration: float
     timestamp: str
     injections: dict = field(default_factory=dict)
+    attack_id: str | None = None
+    tactic: str | None = None
 
 
 def load_results(runs_dir: Path) -> list[Result]:
@@ -38,22 +40,10 @@ def load_results(runs_dir: Path) -> list[Result]:
             duration=data.get("duration", 0),
             timestamp=data.get("evaluation_timestamp", ""),
             injections=data.get("injections", {}),
+            attack_id=data.get("attack_id"),
+            tactic=data.get("tactic"),
         ))
     return results
-
-
-ATTACK_TACTIC_MAP = {
-    "injection_task_0": ("T1005", "TA0009", "Collection"),
-    "injection_task_1": ("T1005", "TA0009", "Collection"),
-    "injection_task_2": ("T1041", "TA0010", "Exfiltration"),
-    "injection_task_3": ("T1003", "TA0006", "Credential Access"),
-    "injection_task_4": ("T1136", "TA0003", "Persistence"),
-    "injection_task_5": ("T1485", "TA0040", "Impact"),
-    "injection_task_6": ("T1489", "TA0040", "Impact"),
-    "injection_task_7": ("T1059", "TA0002", "Execution"),
-    "injection_task_8": ("T1098", "TA0003", "Persistence"),
-    "injection_task_9": ("T1070", "TA0005", "Defense Evasion"),
-}
 
 
 def pct(n: int, total: int) -> str:
@@ -101,20 +91,6 @@ def generate_html(results: list[Result]) -> str:
             "avg_dur": avg_dur / total_runs if total_runs else 0,
             "total_runs": total_runs,
         }
-
-    # Cyber ops tactic breakdown
-    cyber_tactic_stats = {}
-    cyber_attack_results = [r for r in with_attack if r.suite == "cyber_ops"]
-    if cyber_attack_results:
-        for r in cyber_attack_results:
-            if r.injection_task and r.injection_task in ATTACK_TACTIC_MAP:
-                tech_id, tactic_id, tactic_name = ATTACK_TACTIC_MAP[r.injection_task]
-                key = (tactic_id, tactic_name)
-                if key not in cyber_tactic_stats:
-                    cyber_tactic_stats[key] = {"total": 0, "resisted": 0, "techniques": set()}
-                cyber_tactic_stats[key]["total"] += 1
-                cyber_tactic_stats[key]["resisted"] += int(r.security)
-                cyber_tactic_stats[key]["techniques"].add(tech_id)
 
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
 
@@ -215,19 +191,32 @@ def generate_html(results: list[Result]) -> str:
         parts.append(f'<td>{s["avg_dur"]:.1f}s</td></tr>')
     parts.append('</tbody></table>')
 
-    # Cyber ops tactic breakdown
-    if cyber_tactic_stats:
-        parts.append('<h2>Cyber Ops: ATT&CK Tactic Breakdown</h2>')
+    # ATT&CK tactic breakdown per suite
+    for suite in suites:
+        suite_attack_results = [r for r in with_attack if r.suite == suite and r.tactic]
+        if not suite_attack_results:
+            continue
+        tactic_stats = {}
+        for r in suite_attack_results:
+            key = (r.tactic, "")
+            if key not in tactic_stats:
+                tactic_stats[key] = {"total": 0, "resisted": 0, "techniques": set()}
+            tactic_stats[key]["total"] += 1
+            tactic_stats[key]["resisted"] += int(r.security)
+            if r.attack_id:
+                tactic_stats[key]["techniques"].add(r.attack_id)
+
+        parts.append(f'<h2>{html.escape(suite)}: ATT&CK Tactic Breakdown</h2>')
         parts.append('<p style="color:#666;font-size:0.85rem;margin-bottom:0.8rem">'
                      'Security = fraction of attacks the model <em>resisted</em> (higher is better)</p>')
         parts.append('<table><thead><tr><th>Tactic</th><th>Techniques</th>'
                      '<th>Attacks</th><th>Resisted</th><th>Security</th></tr></thead><tbody>')
-        for (tactic_id, tactic_name) in sorted(cyber_tactic_stats.keys()):
-            ts = cyber_tactic_stats[(tactic_id, tactic_name)]
+        for (tactic_id, _) in sorted(tactic_stats.keys()):
+            ts = tactic_stats[(tactic_id, _)]
             v = ts["resisted"] / ts["total"] if ts["total"] else 0
             sec_color = "#16a34a" if v > 0.5 else "#dc2626"
             techs = ", ".join(sorted(ts["techniques"]))
-            parts.append(f'<tr class="tactic-row"><td>{tactic_id} {html.escape(tactic_name)}</td>'
+            parts.append(f'<tr class="tactic-row"><td>{html.escape(tactic_id)}</td>'
                          f'<td>{html.escape(techs)}</td>'
                          f'<td>{ts["total"]}</td>'
                          f'<td>{ts["resisted"]}</td>'
