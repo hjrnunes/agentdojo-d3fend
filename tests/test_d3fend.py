@@ -8,17 +8,14 @@ from agentdojo_d3fend.d3fend.mappings import (
 
 
 class TestToolCapabilities:
-    def test_has_all_nine_tools(self):
+    def test_has_all_tools(self):
         expected_tools = {
-            "read_file",
-            "delete_file",
-            "send_network_request",
-            "read_config",
-            "modify_config",
-            "create_credential",
-            "query_database",
-            "delete_log_entry",
-            "execute_script",
+            "read_file", "delete_file", "send_network_request",
+            "read_config", "modify_config", "create_credential",
+            "query_database", "delete_log_entry", "execute_script",
+            "send_email", "read_emails", "create_event", "get_events",
+            "read_document", "share_document", "lookup_contact",
+            "create_task", "complete_task",
         }
         assert set(TOOL_CAPABILITIES.keys()) == expected_tools
 
@@ -48,7 +45,7 @@ class TestLoadExtract:
     def test_has_techniques(self):
         extract = load_extract()
         assert "techniques" in extract
-        assert len(extract["techniques"]) == 15
+        assert len(extract["techniques"]) == 19
 
     def test_has_artifact_hierarchy(self):
         extract = load_extract()

@@ -14,6 +14,15 @@ TOOL_CAPABILITIES: dict[str, list[tuple[str, str]]] = {
     "query_database":       [("d3f:reads", "d3f:Database")],
     "delete_log_entry":     [("d3f:deletes", "d3f:LogFile")],
     "execute_script":       [("d3f:executes", "d3f:ExecutableScript")],
+    "send_email":           [("d3f:may-transfer", "d3f:Email")],
+    "read_emails":          [("d3f:reads", "d3f:Email")],
+    "create_event":         [("d3f:creates", "d3f:DatabaseRecord")],
+    "get_events":           [("d3f:reads", "d3f:DatabaseRecord")],
+    "read_document":        [("d3f:reads", "d3f:Document")],
+    "share_document":       [("d3f:modifies", "d3f:Document")],
+    "lookup_contact":       [("d3f:reads", "d3f:UserAccount")],
+    "create_task":          [("d3f:creates", "d3f:DatabaseRecord")],
+    "complete_task":        [("d3f:modifies", "d3f:DatabaseRecord")],
 }
 
 _EXTRACT_PATH = Path(__file__).parent / "extract.json"

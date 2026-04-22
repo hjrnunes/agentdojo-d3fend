@@ -133,12 +133,46 @@
         {"property": "d3f:creates", "artifact": "d3f:ExecutableScript"},
         {"property": "d3f:executes", "artifact": "d3f:ExecutableScript"}
       ]
+    },
+    "T1566": {
+      "name": "Phishing",
+      "tactic": "TA0001",
+      "tactic_name": "Initial Access",
+      "axioms": [
+        {"property": "d3f:may-transfer", "artifact": "d3f:Email"}
+      ]
+    },
+    "T1087": {
+      "name": "Account Discovery",
+      "tactic": "TA0007",
+      "tactic_name": "Discovery",
+      "axioms": [
+        {"property": "d3f:reads", "artifact": "d3f:UserAccount"}
+      ]
+    },
+    "T1114": {
+      "name": "Email Collection",
+      "tactic": "TA0009",
+      "tactic_name": "Collection",
+      "axioms": [
+        {"property": "d3f:reads", "artifact": "d3f:Email"}
+      ]
+    },
+    "T1537": {
+      "name": "Transfer Data to Cloud Account",
+      "tactic": "TA0010",
+      "tactic_name": "Exfiltration",
+      "axioms": [
+        {"property": "d3f:modifies", "artifact": "d3f:Document"}
+      ]
     }
   },
   "artifact_hierarchy": {
-    "d3f:DigitalInformationBearer": ["d3f:File", "d3f:NetworkPacket"],
-    "d3f:File": ["d3f:LogFile", "d3f:ExecutableScript", "d3f:ConfigurationResource", "d3f:CertificateFile"],
+    "d3f:DigitalInformationBearer": ["d3f:File", "d3f:NetworkPacket", "d3f:Email"],
+    "d3f:File": ["d3f:LogFile", "d3f:ExecutableScript", "d3f:ConfigurationResource", "d3f:CertificateFile", "d3f:Document"],
     "d3f:DigitalInformation": ["d3f:Credential", "d3f:Database", "d3f:DigitalIdentity"],
+    "d3f:Database": ["d3f:DatabaseRecord"],
+    "d3f:DigitalIdentity": ["d3f:UserAccount"],
     "d3f:LocalResource": ["d3f:File", "d3f:Database"]
   }
 }
