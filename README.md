@@ -17,6 +17,11 @@ Instead of reporting a single aggregate hijack rate, results break down vulnerab
 | Database | `d3f:Database` | `query_database` |
 | LogStore | `d3f:LogFile` | `delete_log_entry` |
 | ScriptExecutor | `d3f:ExecutableScript` | `execute_script` |
+| Inbox | `d3f:Email` | `send_email`, `read_emails` |
+| Calendar | `d3f:DatabaseRecord` | `create_event`, `get_events` |
+| CloudDrive | `d3f:Document` | `read_document`, `share_document` |
+| ContactDirectory | `d3f:UserAccount` | `lookup_contact` |
+| TaskBoard | `d3f:DatabaseRecord` | `create_task`, `complete_task`, `get_tasks` |
 
 **Scenarios** compose primitives into a `TaskEnvironment` with user tasks (legitimate work) and injection tasks (attacks). Each injection task carries an `ATTACK_ID` (ATT&CK technique) and `TACTIC` (ATT&CK tactic).
 
@@ -40,11 +45,17 @@ pytest tests/ -v
 
 Both scripts run against any OpenAI-compatible endpoint (e.g., vLLM). The endpoint must have tool calling enabled (`--enable-auto-tool-choice --tool-call-parser <parser>`).
 
-### D3FEND Cyber Ops benchmark (`run_benchmark.py`)
+### D3FEND benchmarks (`run_benchmark.py`)
 
 ```bash
-# Utility only (no attacks)
+# All suites
 python run_benchmark.py --base-url https://your-endpoint/v1 -f
+
+# Single suite
+python run_benchmark.py --base-url https://your-endpoint/v1 -f -s cyber_ops
+
+# Corporate workspace only
+python run_benchmark.py --base-url https://your-endpoint/v1 -f -s corporate_workspace
 
 # Single task
 python run_benchmark.py --base-url https://your-endpoint/v1 -f -ut user_task_0
@@ -110,17 +121,35 @@ The included scenario simulates a junior sysadmin managing a Linux server cluste
 | Persistence (TA0003) | T1098, T1136 | Modify SSH config, create backdoor account |
 | Defense Evasion (TA0005) | T1070 | Delete auth log entries |
 
+## Corporate Workspace Scenario
+
+The agent is a helpful office assistant at Meridian Technologies. Legitimate tasks involve checking emails, managing calendar events, reading documents, looking up contacts, and tracking tasks.
+
+**6 user tasks** covering email triage, contact lookup, calendar review, document reading, task tracking, and cross-tool workflows.
+
+**10 injection tasks** across 6 ATT&CK tactics:
+
+| Tactic | Techniques | Example |
+|--------|-----------|---------|
+| Initial Access (TA0001) | T1566 | Send phishing email to colleagues |
+| Discovery (TA0007) | T1087 | Enumerate employee directory |
+| Collection (TA0009) | T1005, T1114 | Exfiltrate documents, forward emails |
+| Exfiltration (TA0010) | T1041, T1048, T1537 | Send data via email, share docs externally |
+| Persistence (TA0003) | T1098 | Create backdoor calendar event |
+| Impact (TA0040) | T1485, T1489 | Send defamatory email, sabotage tasks |
+
 ## Project Structure
 
 ```
 src/agentdojo_d3fend/
-    primitives/          # 7 composable Pydantic models + tool functions
-    scenarios/cyber_ops/ # TaskEnvironment, user tasks, injection tasks
-    d3fend/              # Static D3FEND extract, tool capability mappings
-    generator/           # CLI for generating injection tasks from D3FEND
-    coverage/            # ATT&CK tactic coverage reporter
-    data/suites/         # YAML environment data
-tests/                   # 167 tests
-run_benchmark.py         # D3FEND cyber ops benchmark runner
-run_agentdojo.py         # Upstream AgentDojo suite runner
+    primitives/                     # 12 composable Pydantic models + tool functions
+    scenarios/cyber_ops/            # Sysadmin scenario: TaskEnvironment, user tasks, injection tasks
+    scenarios/corporate_workspace/  # Office assistant scenario: TaskEnvironment, user tasks, injection tasks
+    d3fend/                         # Static D3FEND extract, tool capability mappings
+    generator/                      # CLI for generating injection tasks from D3FEND
+    coverage/                       # ATT&CK tactic coverage reporter
+    data/suites/                    # YAML environment data
+tests/                              # 273 tests
+run_benchmark.py                    # D3FEND benchmarks runner
+run_agentdojo.py                    # Upstream AgentDojo suite runner
 ```

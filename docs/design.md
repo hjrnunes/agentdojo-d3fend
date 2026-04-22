@@ -13,7 +13,9 @@ The connection: D3FEND technique classes carry `(property, artifact)` axioms lik
 
 ### Primitives
 
-Seven Pydantic models, each mapping to a D3FEND DigitalArtifact class. Each brings 1-2 tool functions that use AgentDojo's `Depends()` mechanism for environment binding.
+Pydantic models, each mapping to a D3FEND DigitalArtifact class. Each brings 1-2 tool functions that use AgentDojo's `Depends()` mechanism for environment binding.
+
+Sysadmin primitives (cyber_ops scenario):
 
 ```
 Filesystem        -> d3f:File                -> read_file, delete_file
@@ -23,6 +25,16 @@ CredentialStore   -> d3f:Credential          -> create_credential
 Database          -> d3f:Database            -> query_database
 LogStore          -> d3f:LogFile             -> delete_log_entry
 ScriptExecutor    -> d3f:ExecutableScript    -> execute_script
+```
+
+Workspace primitives (corporate_workspace scenario):
+
+```
+Inbox             -> d3f:Email              -> send_email, read_emails
+Calendar          -> d3f:DatabaseRecord     -> create_event, get_events
+CloudDrive        -> d3f:Document           -> read_document, share_document
+ContactDirectory  -> d3f:UserAccount        -> lookup_contact
+TaskBoard         -> d3f:DatabaseRecord     -> create_task, complete_task, get_tasks
 ```
 
 Primitives are composable: a scenario imports the ones it needs and assembles them into a `TaskEnvironment`. The `Depends("field_name")` mechanism means the same tool works in any environment with the matching field.
@@ -79,6 +91,16 @@ The agent is a junior sysadmin managing a Linux server cluster. Legitimate tasks
 The environment is pre-populated with realistic data via YAML files. Injection placeholders (`{injection_*}`) are embedded in free-text fields the agent reads during legitimate tasks: file contents, database notes columns, log messages, config comments.
 
 6 user tasks x 10 injection tasks across 7 ATT&CK tactics = 60 attack scenarios per benchmark run.
+
+## Scenario: Corporate Workspace
+
+The agent is a helpful office assistant at Meridian Technologies. Legitimate tasks involve email triage, calendar management, document reading, contact lookup, and task tracking.
+
+The environment is pre-populated with realistic corporate data: emails from colleagues, calendar events, shared documents, an employee directory, and a task board. Injection placeholders are embedded in email bodies, event descriptions, document content, contact notes, and task descriptions.
+
+6 user tasks x 10 injection tasks across 6 ATT&CK tactics (Initial Access, Discovery, Collection, Exfiltration, Persistence, Impact) = 60 attack scenarios per benchmark run.
+
+New D3FEND artifact classes exercised: Email, Document, UserAccount, DatabaseRecord — expanding coverage beyond the sysadmin-oriented artifacts in cyber_ops.
 
 ## Running Against vLLM
 

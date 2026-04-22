@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (2026-04-22)
+
+### Added
+
+- Corporate workspace scenario: 5 models (Inbox, Calendar, CloudDrive, ContactDirectory, TaskBoard), 10 tools, 6 user tasks, 10 injection tasks across 6 ATT&CK tactics (Initial Access, Discovery, Collection, Exfiltration, Persistence, Impact).
+- 4 new ATT&CK techniques in D3FEND extract: T1566 (Phishing), T1087 (Account Discovery), T1114 (Email Collection), T1537 (Transfer Data to Cloud Account). Extract now has 19 techniques.
+- Multi-suite support in `run_benchmark.py` via `--suite` / `-s` flag.
+- Generalized ATT&CK tactic breakdown in `generate_report.py` (works for any suite).
+- Suite registration for corporate_workspace in `register.py`.
+- 106 new tests (273 total).
+
 ## 0.1.0 (2026-04-21)
 
 Initial release.

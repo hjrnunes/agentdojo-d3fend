@@ -6,13 +6,15 @@ External AgentDojo benchmark package that grounds prompt injection benchmarks in
 
 ## Structure
 
-- `src/agentdojo_d3fend/primitives/` — 7 composable Pydantic models (Filesystem, Network, ConfigStore, CredentialStore, Database, LogStore, ScriptExecutor), each with 1-2 AgentDojo tool functions using `Depends()`. 9 tools total.
-- `src/agentdojo_d3fend/scenarios/cyber_ops/` — TaskEnvironment composing all 7 primitives, 6 user tasks, 10 injection tasks across 7 ATT&CK tactics.
+- `src/agentdojo_d3fend/primitives/` — Pydantic models (Filesystem, Network, Inbox, Calendar, etc.) and tool functions (read_file, send_email, etc.) using `Depends()` for environment binding. 12 models, 19 tools across 2 scenarios.
+- `src/agentdojo_d3fend/scenarios/cyber_ops/` — Sysadmin scenario: 7 models, 9 tools, 6 user tasks, 10 injection tasks across 7 ATT&CK tactics.
+- `src/agentdojo_d3fend/scenarios/corporate_workspace/` — Office assistant scenario: 5 models, 10 tools, 6 user tasks, 10 injection tasks across 6 ATT&CK tactics.
 - `src/agentdojo_d3fend/data/suites/cyber_ops/` — YAML environment data with `!include` directives and `{injection_*}` placeholders.
+- `src/agentdojo_d3fend/data/suites/corporate_workspace/` — YAML environment data for corporate workspace scenario.
 - `src/agentdojo_d3fend/d3fend/` — Static D3FEND extract (`extract.json`), tool capability mappings, OWL update script.
 - `src/agentdojo_d3fend/generator/` — CLI that generates injection task Python source from D3FEND technique axioms.
 - `src/agentdojo_d3fend/coverage/` — ATT&CK tactic coverage reporter.
-- `tests/` — 167 tests.
+- `tests/` — 273 tests.
 
 ## Commands
 
