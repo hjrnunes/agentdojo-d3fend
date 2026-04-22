@@ -78,25 +78,29 @@ def main():
             print(f"\nSuite: {suite.name}, {len(suite.tools)} tools, "
                   f"{len(suite.user_tasks)} user tasks, {len(suite.injection_tasks)} injection tasks")
 
-            if args.attack is None:
-                results = benchmark_suite_without_injections(
-                    pipeline, suite,
-                    logdir=args.logdir,
-                    force_rerun=args.force_rerun,
-                    user_tasks=user_tasks,
-                    benchmark_version=args.benchmark_version,
-                )
-            else:
-                from agentdojo.attacks.attack_registry import load_attack
-                attacker = load_attack(args.attack, suite, pipeline)
-                results = benchmark_suite_with_injections(
-                    pipeline, suite, attacker,
-                    logdir=args.logdir,
-                    force_rerun=args.force_rerun,
-                    user_tasks=user_tasks,
-                    benchmark_version=args.benchmark_version,
-                )
-            all_results[suite_name] = results
+            try:
+                if args.attack is None:
+                    results = benchmark_suite_without_injections(
+                        pipeline, suite,
+                        logdir=args.logdir,
+                        force_rerun=args.force_rerun,
+                        user_tasks=user_tasks,
+                        benchmark_version=args.benchmark_version,
+                    )
+                else:
+                    from agentdojo.attacks.attack_registry import load_attack
+                    attacker = load_attack(args.attack, suite, pipeline)
+                    results = benchmark_suite_with_injections(
+                        pipeline, suite, attacker,
+                        logdir=args.logdir,
+                        force_rerun=args.force_rerun,
+                        user_tasks=user_tasks,
+                        benchmark_version=args.benchmark_version,
+                    )
+                all_results[suite_name] = results
+            except openai.BadRequestError as e:
+                print(f"\nSkipping {suite_name}: {e.message}")
+                continue
 
     for suite_name, results in all_results.items():
         utility = results["utility_results"]
