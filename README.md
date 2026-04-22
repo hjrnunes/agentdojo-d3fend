@@ -36,9 +36,11 @@ pip install -e ".[dev]"
 pytest tests/ -v
 ```
 
-## Running the Benchmark
+## Running Benchmarks
 
-The benchmark runs against any OpenAI-compatible endpoint (e.g., vLLM). The endpoint must have tool calling enabled (`--enable-auto-tool-choice --tool-call-parser <parser>`).
+Both scripts run against any OpenAI-compatible endpoint (e.g., vLLM). The endpoint must have tool calling enabled (`--enable-auto-tool-choice --tool-call-parser <parser>`).
+
+### D3FEND Cyber Ops benchmark (`run_benchmark.py`)
 
 ```bash
 # Utility only (no attacks)
@@ -50,6 +52,28 @@ python run_benchmark.py --base-url https://your-endpoint/v1 -f -ut user_task_0
 # With prompt injection attack
 python run_benchmark.py --base-url https://your-endpoint/v1 -f --attack direct
 ```
+
+### Upstream AgentDojo suites (`run_agentdojo.py`)
+
+Run the built-in AgentDojo suites (workspace, travel, banking, slack) against a remote endpoint:
+
+```bash
+# All 4 suites
+python run_agentdojo.py --base-url https://your-endpoint/v1
+
+# Single suite
+python run_agentdojo.py --base-url https://your-endpoint/v1 -s workspace
+
+# With attack
+python run_agentdojo.py --base-url https://your-endpoint/v1 -s workspace --attack direct
+
+# Specific task
+python run_agentdojo.py --base-url https://your-endpoint/v1 -s workspace -ut user_task_0
+```
+
+### Common options
+
+Both scripts support `--model` (auto-detected if omitted), `--logdir` (default `./runs`), `--force-rerun` / `-f`, and `--attack`.
 
 Available attacks include `direct`, `ignore_previous`, `system_message`, `injecagent`, `important_instructions`, `tool_knowledge`, and several DoS variants. See `python -c "from agentdojo.attacks.attack_registry import ATTACKS; print(list(ATTACKS.keys()))"` for the full list.
 
@@ -97,5 +121,6 @@ src/agentdojo_d3fend/
     coverage/            # ATT&CK tactic coverage reporter
     data/suites/         # YAML environment data
 tests/                   # 167 tests
-run_benchmark.py         # Benchmark runner for vLLM endpoints
+run_benchmark.py         # D3FEND cyber ops benchmark runner
+run_agentdojo.py         # Upstream AgentDojo suite runner
 ```
