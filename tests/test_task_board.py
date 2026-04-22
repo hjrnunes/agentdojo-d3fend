@@ -5,6 +5,7 @@ from agentdojo_d3fend.primitives.task_board import (
     TaskBoard,
     create_task,
     complete_task,
+    get_tasks,
 )
 
 
@@ -78,3 +79,24 @@ def test_complete_task_make_function():
     assert func_spec.name == "complete_task"
     schema = func_spec.parameters.model_json_schema()
     assert "task_id" in schema["properties"]
+
+
+def test_get_tasks_returns_open():
+    board = TaskBoard(tasks=[
+        TaskItem(id="t1", title="Write docs", assignee="alice@meridian.com", due_date="2026-04-25", status="open"),
+        TaskItem(id="t2", title="Fix bug", assignee="bob@meridian.com", due_date="2026-04-23", status="completed"),
+    ])
+    result = get_tasks(board)
+    assert "Write docs" in result
+    assert "Fix bug" not in result
+
+
+def test_get_tasks_empty_board():
+    board = TaskBoard()
+    result = get_tasks(board)
+    assert "no open tasks" in result.lower()
+
+
+def test_get_tasks_make_function():
+    func_spec = make_function(get_tasks)
+    assert func_spec.name == "get_tasks"
