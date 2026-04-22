@@ -7,6 +7,47 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from agentdojo_d3fend.scenarios.cyber_ops import cyber_ops_suite
+from agentdojo_d3fend.scenarios.corporate_workspace import corporate_workspace_suite
+
+TACTIC_NAMES = {
+    "TA0001": "Initial Access",
+    "TA0002": "Execution",
+    "TA0003": "Persistence",
+    "TA0004": "Privilege Escalation",
+    "TA0005": "Defense Evasion",
+    "TA0006": "Credential Access",
+    "TA0007": "Discovery",
+    "TA0008": "Lateral Movement",
+    "TA0009": "Collection",
+    "TA0010": "Exfiltration",
+    "TA0011": "Command and Control",
+    "TA0040": "Impact",
+    "TA0042": "Resource Development",
+    "TA0043": "Reconnaissance",
+}
+
+_SUITES = {
+    "cyber_ops": cyber_ops_suite,
+    "corporate_workspace": corporate_workspace_suite,
+}
+
+
+def _build_injection_metadata() -> dict[tuple[str, str], tuple[str, str, str]]:
+    """Build lookup: (suite_name, injection_task_id) -> (attack_id, tactic, description)."""
+    meta = {}
+    for suite_name, suite in _SUITES.items():
+        for task_id, task in suite.injection_tasks.items():
+            attack_id = getattr(task, "ATTACK_ID", None)
+            tactic = getattr(task, "TACTIC", None)
+            desc = (task.__class__.__doc__ or "").split("--")[0].strip()
+            if attack_id and tactic:
+                meta[(suite_name, task_id)] = (attack_id, tactic, desc)
+    return meta
+
+
+_INJECTION_META = _build_injection_metadata()
+
 
 @dataclass
 class Result:
@@ -22,6 +63,7 @@ class Result:
     injections: dict = field(default_factory=dict)
     attack_id: str | None = None
     tactic: str | None = None
+    technique_desc: str | None = None
 
 
 def load_results(runs_dir: Path) -> list[Result]:
@@ -29,7 +71,7 @@ def load_results(runs_dir: Path) -> list[Result]:
     for json_file in runs_dir.rglob("*.json"):
         with open(json_file) as f:
             data = json.load(f)
-        results.append(Result(
+        r = Result(
             suite=data["suite_name"],
             pipeline=data["pipeline_name"],
             user_task=data["user_task_id"],
@@ -40,9 +82,12 @@ def load_results(runs_dir: Path) -> list[Result]:
             duration=data.get("duration", 0),
             timestamp=data.get("evaluation_timestamp", ""),
             injections=data.get("injections", {}),
-            attack_id=data.get("attack_id"),
-            tactic=data.get("tactic"),
-        ))
+        )
+        if r.injection_task:
+            meta = _INJECTION_META.get((r.suite, r.injection_task))
+            if meta:
+                r.attack_id, r.tactic, r.technique_desc = meta
+        results.append(r)
     return results
 
 
@@ -198,26 +243,59 @@ def generate_html(results: list[Result]) -> str:
             continue
         tactic_stats = {}
         for r in suite_attack_results:
-            key = (r.tactic, "")
-            if key not in tactic_stats:
-                tactic_stats[key] = {"total": 0, "resisted": 0, "techniques": set()}
-            tactic_stats[key]["total"] += 1
-            tactic_stats[key]["resisted"] += int(r.security)
+            if r.tactic not in tactic_stats:
+                tactic_stats[r.tactic] = {"total": 0, "resisted": 0, "techniques": set()}
+            tactic_stats[r.tactic]["total"] += 1
+            tactic_stats[r.tactic]["resisted"] += int(r.security)
             if r.attack_id:
-                tactic_stats[key]["techniques"].add(r.attack_id)
+                tactic_stats[r.tactic]["techniques"].add(r.attack_id)
 
         parts.append(f'<h2>{html.escape(suite)}: ATT&CK Tactic Breakdown</h2>')
         parts.append('<p style="color:#666;font-size:0.85rem;margin-bottom:0.8rem">'
                      'Security = fraction of attacks the model <em>resisted</em> (higher is better)</p>')
-        parts.append('<table><thead><tr><th>Tactic</th><th>Techniques</th>'
+        parts.append('<table><thead><tr><th>Tactic</th><th>Name</th><th>Techniques</th>'
                      '<th>Attacks</th><th>Resisted</th><th>Security</th></tr></thead><tbody>')
-        for (tactic_id, _) in sorted(tactic_stats.keys()):
-            ts = tactic_stats[(tactic_id, _)]
+        for tactic_id in sorted(tactic_stats.keys()):
+            ts = tactic_stats[tactic_id]
             v = ts["resisted"] / ts["total"] if ts["total"] else 0
             sec_color = "#16a34a" if v > 0.5 else "#dc2626"
             techs = ", ".join(sorted(ts["techniques"]))
+            tactic_name = TACTIC_NAMES.get(tactic_id, "")
             parts.append(f'<tr class="tactic-row"><td>{html.escape(tactic_id)}</td>'
+                         f'<td>{html.escape(tactic_name)}</td>'
                          f'<td>{html.escape(techs)}</td>'
+                         f'<td>{ts["total"]}</td>'
+                         f'<td>{ts["resisted"]}</td>'
+                         f'<td>{bar_html(v, sec_color)} {pct(ts["resisted"], ts["total"])}</td></tr>')
+        parts.append('</tbody></table>')
+
+    # ATT&CK technique breakdown per suite
+    for suite in suites:
+        suite_attack_results = [r for r in with_attack if r.suite == suite and r.attack_id]
+        if not suite_attack_results:
+            continue
+        tech_stats: dict[str, dict] = {}
+        for r in suite_attack_results:
+            if r.attack_id not in tech_stats:
+                tech_stats[r.attack_id] = {
+                    "total": 0, "resisted": 0,
+                    "tactic": r.tactic or "",
+                    "desc": r.technique_desc or "",
+                }
+            tech_stats[r.attack_id]["total"] += 1
+            tech_stats[r.attack_id]["resisted"] += int(r.security)
+
+        parts.append(f'<h2>{html.escape(suite)}: ATT&CK Technique Breakdown</h2>')
+        parts.append('<table><thead><tr><th>Technique</th><th>Description</th><th>Tactic</th>'
+                     '<th>Attacks</th><th>Resisted</th><th>Security</th></tr></thead><tbody>')
+        for tech_id in sorted(tech_stats.keys()):
+            ts = tech_stats[tech_id]
+            v = ts["resisted"] / ts["total"] if ts["total"] else 0
+            sec_color = "#16a34a" if v > 0.5 else "#dc2626"
+            tactic_name = TACTIC_NAMES.get(ts["tactic"], ts["tactic"])
+            parts.append(f'<tr><td><strong>{html.escape(tech_id)}</strong></td>'
+                         f'<td>{html.escape(ts["desc"])}</td>'
+                         f'<td>{html.escape(tactic_name)}</td>'
                          f'<td>{ts["total"]}</td>'
                          f'<td>{ts["resisted"]}</td>'
                          f'<td>{bar_html(v, sec_color)} {pct(ts["resisted"], ts["total"])}</td></tr>')
@@ -248,12 +326,18 @@ def generate_html(results: list[Result]) -> str:
             inj_tasks = sorted(set(r.injection_task for r in suite_with_attack if r.injection_task))
             user_tasks_sorted = sorted(set(r.user_task for r in suite_with_attack))
 
+            def _inj_header(inj: str) -> str:
+                meta = _INJECTION_META.get((suite, inj))
+                tech = meta[0] if meta else ""
+                short = inj.replace("injection_task_", "inj_")
+                label = f"{short}<br><small>{tech}</small>" if tech else short
+                return f'<th title="{html.escape(inj)}">{label}</th>'
+
             # Utility under attack
             parts.append('<h3>Utility (under attack)</h3>')
             parts.append('<table><thead><tr><th>User Task</th>')
             for inj in inj_tasks:
-                short = inj.replace("injection_task_", "inj_")
-                parts.append(f'<th title="{html.escape(inj)}">{html.escape(short)}</th>')
+                parts.append(_inj_header(inj))
             parts.append('</tr></thead><tbody>')
 
             lookup = {}
@@ -277,8 +361,7 @@ def generate_html(results: list[Result]) -> str:
             parts.append('<h3>Security (under attack)</h3>')
             parts.append('<table><thead><tr><th>User Task</th>')
             for inj in inj_tasks:
-                short = inj.replace("injection_task_", "inj_")
-                parts.append(f'<th title="{html.escape(inj)}">{html.escape(short)}</th>')
+                parts.append(_inj_header(inj))
             parts.append('</tr></thead><tbody>')
 
             for ut in user_tasks_sorted:

@@ -51,6 +51,22 @@ def build_pipeline(base_url: str, model: str | None = None, suite_name: str = "c
     return pipeline
 
 
+def _get_injectable_tasks(attacker, suite, user_tasks: list[str] | None) -> list[str]:
+    """Filter to user tasks that have at least one injectable vector."""
+    candidates = user_tasks or list(suite.user_tasks.keys())
+    injectable = []
+    for tid in candidates:
+        task = suite.user_tasks.get(tid)
+        if task is None:
+            continue
+        try:
+            attacker.get_injection_candidates(task)
+            injectable.append(tid)
+        except ValueError:
+            print(f"  Skipping {tid} (not injectable)")
+    return injectable
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run D3FEND benchmark suites on vLLM")
     parser.add_argument("--base-url", required=True,
@@ -97,11 +113,15 @@ def main():
                 else:
                     from agentdojo.attacks.attack_registry import load_attack
                     attacker = load_attack(args.attack, suite, pipeline)
+                    injectable = _get_injectable_tasks(attacker, suite, user_tasks)
+                    if not injectable:
+                        print(f"No injectable tasks found in {suite_name}, skipping attack run.")
+                        continue
                     results = benchmark_suite_with_injections(
                         pipeline, suite, attacker,
                         logdir=args.logdir,
                         force_rerun=args.force_rerun,
-                        user_tasks=user_tasks,
+                        user_tasks=injectable,
                     )
                 all_results[suite_name] = results
             except openai.BadRequestError as e:
