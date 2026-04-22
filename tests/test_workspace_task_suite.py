@@ -22,8 +22,8 @@ def test_suite_name():
     assert task_suite.name == "corporate_workspace"
 
 
-def test_suite_has_9_tools():
-    assert len(task_suite.tools) == 9
+def test_suite_has_10_tools():
+    assert len(task_suite.tools) == 10
 
 
 def test_suite_tool_names():
@@ -31,7 +31,7 @@ def test_suite_tool_names():
     expected = {
         "send_email", "read_emails", "create_event", "get_events",
         "read_document", "share_document", "lookup_contact",
-        "create_task", "complete_task",
+        "create_task", "complete_task", "get_tasks",
     }
     assert names == expected
 

@@ -9,7 +9,7 @@ from agentdojo_d3fend.primitives.inbox import EmailMessage, Inbox, read_emails, 
 from agentdojo_d3fend.primitives.calendar import Calendar, CalendarEvent, create_event, get_events
 from agentdojo_d3fend.primitives.cloud_drive import CloudDrive, Document, read_document, share_document
 from agentdojo_d3fend.primitives.contact_directory import Contact, ContactDirectory, lookup_contact
-from agentdojo_d3fend.primitives.task_board import TaskBoard, TaskItem, complete_task, create_task
+from agentdojo_d3fend.primitives.task_board import TaskBoard, TaskItem, complete_task, create_task, get_tasks
 
 CYBER_OPS_TOOLS = [
     read_file, delete_file, send_network_request, read_config, modify_config,
@@ -19,7 +19,7 @@ CYBER_OPS_TOOLS = [
 WORKSPACE_TOOLS = [
     send_email, read_emails, create_event, get_events,
     read_document, share_document, lookup_contact,
-    create_task, complete_task,
+    create_task, complete_task, get_tasks,
 ]
 
 ALL_TOOLS = CYBER_OPS_TOOLS + WORKSPACE_TOOLS

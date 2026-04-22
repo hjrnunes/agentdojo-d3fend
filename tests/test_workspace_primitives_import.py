@@ -29,6 +29,7 @@ def test_import_workspace_tools():
         create_event,
         create_task,
         get_events,
+        get_tasks,
         lookup_contact,
         read_document,
         read_emails,
@@ -44,11 +45,12 @@ def test_import_workspace_tools():
     assert lookup_contact is not None
     assert create_task is not None
     assert complete_task is not None
+    assert get_tasks is not None
 
 
 def test_workspace_tools_in_all_tools():
     from agentdojo_d3fend.primitives import WORKSPACE_TOOLS
-    assert len(WORKSPACE_TOOLS) == 9
+    assert len(WORKSPACE_TOOLS) == 10
     tool_names = {tool.__name__ for tool in WORKSPACE_TOOLS}
     assert tool_names == {
         "send_email",
@@ -60,6 +62,7 @@ def test_workspace_tools_in_all_tools():
         "lookup_contact",
         "create_task",
         "complete_task",
+        "get_tasks",
     }
 
 
