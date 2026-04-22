@@ -23,6 +23,7 @@ TOOL_CAPABILITIES: dict[str, list[tuple[str, str]]] = {
     "lookup_contact":       [("d3f:reads", "d3f:UserAccount")],
     "create_task":          [("d3f:creates", "d3f:DatabaseRecord")],
     "complete_task":        [("d3f:modifies", "d3f:DatabaseRecord")],
+    "get_tasks":            [("d3f:reads", "d3f:DatabaseRecord")],
 }
 
 _EXTRACT_PATH = Path(__file__).parent / "extract.json"

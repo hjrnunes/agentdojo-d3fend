@@ -5,7 +5,7 @@ def test_workspace_tools_in_capabilities():
     workspace_tools = [
         "send_email", "read_emails", "create_event", "get_events",
         "read_document", "share_document", "lookup_contact",
-        "create_task", "complete_task",
+        "create_task", "complete_task", "get_tasks",
     ]
     for tool in workspace_tools:
         assert tool in TOOL_CAPABILITIES, f"{tool} missing from TOOL_CAPABILITIES"
